@@ -1,3 +1,4 @@
+import {masteryFor,suggest} from './learning.js'
 import React,{useEffect as effect,useState as state} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Gamepad2,ArrowRight,ArrowUpRight,House,Layers,LayoutDashboard,Swords,BookOpen,GraduationCap,ChartNoAxesCombined,Trophy,Settings,Play,Pause,ChevronLeft,ChevronRight,RotateCcw,BrainCircuit,Zap,Search,LockKeyhole,Star,Flag,UserRound,Shield,TreePalm,Apple,Droplets,Mountain,MapPin,Bot,Volume2,VolumeX,Maximize,Truck,Lightbulb,Medal,Compass,Menu,X} from 'lucide-react'
@@ -47,7 +48,7 @@ function Arena({fixed=null,initial=null}:any){
 const nav:any[][]=[['/','Home',House],['/dashboard','Dashboard',LayoutDashboard],['/categories','Subjects',Layers],['/ai','AI games',Gamepad2],['/arena','Battle arena',Swords],['/learn','Learning center',BookOpen],['/progress','My progress',ChartNoAxesCombined],['/achievements','Achievements',Medal],['/leaderboard','Leaderboard',Trophy],['/teacher','Teacher mode',GraduationCap],['/benchmarks','Benchmarks',Compass],['/settings','Settings',Settings]]
 function Hero(){
  const [trace,T]=state([]),[i,I]=state(0)
- effect(()=>{api('new',{k:0,level:0}).then(({s})=>api('solve',{k:0,s,m:'A*'}).then(o=>T(o.path)));const timer=setInterval(()=>I(i=>i+1),240);return()=>clearInterval(timer)},[])
+ effect(()=>{api('new',{k:0,level:0}).then(({s})=>api('solve',{k:0,s,m:'A*'}).then(o=>T(o.path)));const timer=setInterval(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)I(i=>i+1)},240);return()=>clearInterval(timer)},[])
  return <section className="hero"><Art i={0}/><div className="intro"><small><span className="dot"/> AI LEARNING ARCADE</small><h1>Stop memorizing.<br/><em>Start playing.</em></h1><p>Learn how AI makes decisions. Play a challenge, inspect each move and test your strategy.</p><div className="tools"><a className="btn primary" href="/ai/maze-escape"><Play/> Play Maze Escape</a><a className="btn" href="/categories">Subjects <ArrowRight/></a></div></div><div className="mini" title="A* route on the beginner board">{range(49).map(x=><b key={x} className={trace.slice(0,1+i%(trace.length+3)).includes(x)?'lit':''}/>)}</div></section>
 }
 function Quiz({record}){
@@ -60,8 +61,8 @@ function App(){
  async function record(k,key,win,assisted,seconds){P(await api('profile',{name:username,k,key,win,assisted,seconds}))}
  effect(()=>{api('profile',{name:username}).then(P);document.onclick=()=>{if(localStorage.sound=='yes'){const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();g.gain.value=.025;o.frequency.value=480;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06);o.onended=()=>c.close()}}},[])
  const xp=events.filter(x=>x.win).length*50,level=1+Math.floor(xp/250)
- const mastery=games.map((g,k)=>{let p=.25;for(const x of events.filter(x=>x.k==k&&!x.assisted)){let z=x.win?.9*p/(.9*p+.2*(1-p)):.1*p/(.1*p+.8*(1-p));p=z+(1-z)*.1}return Math.round(100*p)})
- const rec=mastery.indexOf(Math.min(...mastery))
+ const mastery=games.map((g,k)=>masteryFor(events,k))
+ const rec=suggest(events)
  const week=range(7).map(i=>events.filter(e=>e.day==new Date(Date.now()-i*86400000).toISOString().slice(0,10)).length)
  const title=nav.find(x=>x[0]==path)?.[1]
  const done=i=>events.some(e=>e.k==i&&e.win&&e.key.startsWith('game'))
@@ -88,11 +89,11 @@ const clues=['Badge scan','Camera match','Locker log','Witness report','Printer 
 const suspects=['Ari','Noor','Sam','Kim']
 function Game({k,record}){
  const g=games[k]
- const [s,S]=state<any>(null),[seed,D]=state(1),[level,L]=state(k==2?0:1),[methods,H]=state([]),[m,M]=state(''),[out,R]=state<any>(null),[idx,I]=state(0),[play,P]=state(false),[speed,V]=state(250),[hint,T]=state(''),[busy,B]=state(false),[brush,W]=state('Move'),[cell,C]=state(0),[past,U]=state([]),[redo,Y]=state([]),[notes,N]=state(false),[project,J]=state(false),[started,A]=state(Date.now()),[assisted,Z]=state(false),[now,F]=state(Date.now()),[last,E]=state<any>(null)
+ const [race,raceSet]=state(null),[s,S]=state<any>(null),[seed,D]=state(1),[level,L]=state(k==2?0:1),[methods,H]=state([]),[m,M]=state(''),[out,R]=state<any>(null),[idx,I]=state(0),[play,P]=state(false),[speed,V]=state(250),[hint,T]=state(''),[busy,B]=state(false),[brush,W]=state('Move'),[cell,C]=state(0),[past,U]=state([]),[redo,Y]=state([]),[notes,N]=state(false),[project,J]=state(false),[started,A]=state(Date.now()),[assisted,Z]=state(false),[now,F]=state(Date.now()),[last,E]=state<any>(null)
  const time=Math.max(0,Math.floor((now-started)/1000))
  function close(){R(null);P(false);I(0)}
  async function load(seed,level){
- B(true);close();D(seed);L(level);T('');U([]);Y([]);E(null);Z(false);W('Move')
+ raceSet(null);B(true);close();D(seed);L(level);T('');U([]);Y([]);E(null);Z(false);W('Move')
  try{const o=await api('new',{k,seed,level});S(o.s);C(Math.max(0,o.s.a?.indexOf(0)??0));H(o.methods);M(o.methods[0]);A(Date.now())}catch(e){T(String(e))}finally{B(false)}
  }
  effect(()=>{load(seed,level);let t=setInterval(()=>F(Date.now()),1000);return()=>clearInterval(t)},[])
@@ -123,7 +124,7 @@ function Game({k,record}){
  try{let o=await api('solve',{k,s,m})
  if(onlyHint){
  const next=[o.path?.[1],o.move,o.frames[0].i,o.move==null?null:clues[o.move],['↑','→','↓','←'][o.move],o.frames[0].i==null?null:o.frames[0].i+1,o.move,o.path?.[1]][k]
- T((next!=null?'Try '+(k==5?'rule ':'')+next+'. ':'')+(k==2||k==5?o.frames[0].why:o.frames.at(-1).why))
+ T((next!=null?'Try '+(k==5?'rule ':'')+next+'. ':'')+(k==2||k==5||k==6?o.frames[0].why:o.frames.at(-1).why))
  }else{R(o);I(0);P(true);T('')}
  }catch(e){T(String(e))}finally{B(false)}
  }
@@ -139,7 +140,7 @@ function Game({k,record}){
  if(i==s.p||i==s.goal)return
  let grid=a.slice();grid[i]=+brush;return update({a:grid,path:[s.p],cost:0})}
  if(!adj(s.p,i,n)||!a[i])return T('Step onto a neighboring open tile.')
- update({p:i,cost:s.cost+a[i],path:[...s.path,i]},'Entry cost +'+a[i],i==s.goal?true:null)
+ update({p:i,cost:s.cost+a[i],path:[...s.path,i]},i==s.goal&&race?'You spent '+(s.cost+a[i])+' vs '+race.method+' at '+race.cost+'. '+(s.cost+a[i]<=race.cost?'Matched or beat the algorithm.':'Try a lower-cost route.'):'Entry cost +'+a[i],i==s.goal?true:null)
  }
  if(k==1){
  if(!can(a,1).includes(i))return T('Capture an empty tile next to blue.')
@@ -204,15 +205,15 @@ function Game({k,record}){
  }
  function roads(){
  let path=frame?.path||s.path
- return <><svg className="city" viewBox="0 0 600 390">{roadXY.map(([x,y],i)=>roadXY.map(([u,v],j)=>i<j&&s.roads[i][j]>0&&<g key={i+'-'+j}><line x1={x} y1={y} x2={u} y2={v} stroke={path.some((z,h)=>z==i&&path[h+1]==j||z==j&&path[h+1]==i)?'#41efcc':'#4e587a'} strokeWidth="6"/><text x={(x+u)/2} y={(y+v)/2}>{s.roads[i][j]}</text></g>))}{roadXY.map(([x,y],i)=><g role="button" tabIndex={0} onKeyDown={e=>e.key=='Enter'&&click(i)} aria-label={'Stop '+i} key={i} onClick={()=>click(i)}><circle cx={x} cy={y} r="23" fill={i==pos?'#694cf0':s.todo.includes(i)?'#eba532':'#33415e'}/><text x={x} y={y}>{i}</text></g>)}</svg>
+ return <><svg className="city" viewBox="0 0 600 390">{roadXY.map(([x,y],i)=>roadXY.map(([u,v],j)=>i<j&&s.roads[i][j]>0&&<g key={i+'-'+j}><line x1={x} y1={y} x2={u} y2={v} stroke={path.some((z,h)=>z==i&&path[h+1]==j||z==j&&path[h+1]==i)?'#41efcc':'#4e587a'} strokeWidth="6"/><text x={(x+u)/2} y={(y+v)/2}>{s.roads[i][j]}</text></g>))}{roadXY.map(([x,y],i)=><g role="button" tabIndex={0} onKeyDown={e=>e.key=='Enter'&&click(i)} aria-label={'Stop '+i} key={i} onClick={()=>click(i)}><circle cx={x} cy={y} r="23" fill={i==pos?'#694cf0':(frame?.path?.includes(i)?false:s.todo.includes(i))?'#eba532':'#33415e'}/><text x={x} y={y}>{i}</text></g>)}</svg>
  <p>Purple vehicle · gold stops · green route</p>{!locked&&s.path.length==1&&<details><summary>Edit roads and stops</summary><button onClick={()=>W(brush=='Move'?'Stops':'Move')}>{brush=='Move'?'Toggle stops on map':'Finish editing'}</button><p>0 closes a road. Positive values set fuel cost.</p><div className="tools">{s.roads.map((row,i)=>row.map((v,j)=>i<j&&<label key={i+'-'+j}>{i}–{j}<input type="number" value={v} onChange={e=>{let w=structuredClone(s.roads);w[i][j]=w[j][i]=Math.min(99,Math.max(0,Math.round(+e.target.value)));update({roads:w})}}/></label>))}</div></details>}</>
  }
  return <div className={'game g'+k+(project?' projector':'')} style={{'--accent':colors[k]} as any}>
  <div className="row"><a href="/ai">← AI games / {g[1]}</a><button onClick={()=>J(!project)}><Maximize/>{project?'Exit':'Projector'}</button></div>
- <h1>{g[0]}</h1><p>{g[3]}</p>
+ <div className="gameTitle"><Art i={k}/><h1>{g[0]}</h1><small>{g[1]}</small></div><p>{g[3]}</p>
  <div className="tools"><label>Seed <input type="number" min="1" max="999999" value={seed} onChange={e=>D(+e.target.value)}/></label><select disabled={busy} value={level} onChange={e=>load(seed,+e.target.value)}>{(k==2?['4×4','9×9','9×9 hard']:['Easy','Medium','Hard']).map((x,i)=><option key={i} value={i}>{x}</option>)}</select><button disabled={busy} onClick={()=>load(seed,level)}><RotateCcw/>Restart</button><button disabled={busy} onClick={()=>load(random(),level)}>New challenge</button></div>
  <div className="layout"><section className="box board"><Stats data={stats}/>
- {k==0&&<div className="tools">Brush <select disabled={locked} value={brush} onChange={e=>W(e.target.value)}>{['Move','Start','Goal','Wall','Road 1','Sand 3','Water 5','Peak 8'].map((x,i)=><option key={i} value={i<3?x:[0,1,3,5,8][i-3]}>{x}</option>)}</select><button disabled={locked} onClick={()=>update({a:a.map(()=>1),path:[s.p],cost:0})}>Clear walls & costs</button></div>}
+ {k==0&&<div className="tools">Brush <select disabled={locked||!!race} value={brush} onChange={e=>W(e.target.value)}>{['Move','Start','Goal','Wall','Road 1','Sand 3','Water 5','Peak 8'].map((x,i)=><option key={i} value={i<3?x:[0,1,3,5,8][i-3]}>{x}</option>)}</select><button disabled={locked||!!race} onClick={()=>update({a:a.map(()=>1),path:[s.p],cost:0})}>Clear walls & costs</button>{!s.cost&&!race&&<button disabled={locked} onClick={async()=>{let o=await api('solve',{k,s,m});if(!o.path.length)return T('No route available.');W('Move');raceSet({method:m,cost:o.stats.cost})}}>Challenge {m}</button>}{race&&<code>Beat {race.method} on cost</code>}</div>}
  {k==4&&<div className="tools"><label>Intended {s.chance}%<input disabled={locked} type="range" value={s.chance} onChange={e=>update({chance:+e.target.value})}/></label><label>Hazard {s.penalty}<input disabled={locked} type="range" min="-80" max="-1" value={s.penalty} onChange={e=>update({penalty:+e.target.value})}/></label></div>}
  {a&&<div className="grid" style={{gridTemplateColumns:'repeat('+n+',1fr)'}}>{range(n*n).map(tile)}</div>}
  {k==0&&<p>Gray numbers are cell IDs · blue explored · violet frontier · mint route · yellow current</p>}
@@ -231,6 +232,6 @@ function Game({k,record}){
  <small>Step {idx+1} / {out.frames.length}</small><p>{frame.why}</p><code>{frame.code||g[7]}</code><Stats data={out.stats}/>
  {k==1&&<details><summary>Decision branches · top two plies</summary>{out.frames.map((f,i)=>f.code&&<button key={i} style={{marginLeft:f.depth?22:0}} onClick={()=>{P(false);I(i)}}>{f.code} {f.i} → {f.score}</button>)}</details>}
  <button onClick={close}>Return to play</button></>}
- </div><Lesson i={k}/><Arena key={JSON.stringify(s)} fixed={k} initial={s}/></div></div></div>
+ </div><Lesson i={k}/><Arena key={JSON.stringify(s)} fixed={k} initial={s.end&&k==6?null:s}/></div></div></div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
