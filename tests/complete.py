@@ -54,7 +54,11 @@ with sync_playwright() as p:
         if k == 7:
             for i in solve(k, s, "Exact")["path"][1:]:
                 page.locator('[aria-label="Stop ' + str(i) + '"]').click()
-        print(slug, page.locator(".board h2").inner_text(), flush=True)
+        page.wait_for_selector(".result")
+        stamp = page.locator(".chrono").inner_text()
+        page.wait_for_timeout(1200)
+        assert stamp == page.locator(".chrono").inner_text()
+        print(slug, page.locator(".result h2").inner_text(), flush=True)
     page.reload()
     page.wait_for_selector("header .xp")
     page.wait_for_function(

@@ -1,0 +1,218 @@
+[
+  {
+    "level": 1,
+    "patrol": [
+      {
+        "method": "Greedy",
+        "expanded": 36,
+        "steps": 32
+      },
+      {
+        "method": "BFS",
+        "expanded": 121,
+        "steps": 32
+      },
+      {
+        "method": "A*",
+        "expanded": 59,
+        "steps": 32
+      }
+    ],
+    "battles": [
+      {
+        "prune": false,
+        "nodes": 67,
+        "best": [
+          -103,
+          -106,
+          -100,
+          -103,
+          -106,
+          -100,
+          -103,
+          -106,
+          -100,
+          -104
+        ]
+      },
+      {
+        "prune": true,
+        "nodes": 67,
+        "best": [
+          -103,
+          -106,
+          -100,
+          -103,
+          -106,
+          -100,
+          -103,
+          -106,
+          -100,
+          -104
+        ]
+      }
+    ],
+    "survival": [
+      {
+        "guided": true,
+        "wins": 98
+      },
+      {
+        "guided": false,
+        "wins": 0
+      }
+    ],
+    "counts": [
+      96,
+      96,
+      24,
+      6,
+      2,
+      1
+    ]
+  },
+  {
+    "level": 2,
+    "patrol": [
+      {
+        "method": "Greedy",
+        "expanded": 35,
+        "steps": 28
+      },
+      {
+        "method": "BFS",
+        "expanded": 135,
+        "steps": 28
+      },
+      {
+        "method": "A*",
+        "expanded": 49,
+        "steps": 28
+      }
+    ],
+    "battles": [
+      {
+        "prune": false,
+        "nodes": 1019,
+        "best": [
+          -88,
+          -89,
+          -83,
+          -88,
+          -89,
+          -83,
+          -88,
+          -89,
+          -83,
+          -87
+        ]
+      },
+      {
+        "prune": true,
+        "nodes": 1019,
+        "best": [
+          -88,
+          -89,
+          -83,
+          -88,
+          -89,
+          -83,
+          -88,
+          -89,
+          -83,
+          -87
+        ]
+      }
+    ],
+    "survival": [
+      {
+        "guided": true,
+        "wins": 73
+      },
+      {
+        "guided": false,
+        "wins": 0
+      }
+    ],
+    "counts": [
+      96,
+      96,
+      24,
+      6,
+      2,
+      1
+    ]
+  },
+  {
+    "level": 3,
+    "patrol": [
+      {
+        "method": "Greedy",
+        "expanded": 52,
+        "steps": 44
+      },
+      {
+        "method": "BFS",
+        "expanded": 182,
+        "steps": 44
+      },
+      {
+        "method": "A*",
+        "expanded": 87,
+        "steps": 44
+      }
+    ],
+    "battles": [
+      {
+        "prune": false,
+        "nodes": 8748,
+        "best": [
+          -53,
+          -54,
+          -48,
+          -53,
+          -54,
+          -48,
+          -53,
+          -54,
+          -48,
+          -52
+        ]
+      },
+      {
+        "prune": true,
+        "nodes": 4552,
+        "best": [
+          -53,
+          -54,
+          -48,
+          -53,
+          -54,
+          -48,
+          -53,
+          -54,
+          -48,
+          -52
+        ]
+      }
+    ],
+    "survival": [
+      {
+        "guided": true,
+        "wins": 70
+      },
+      {
+        "guided": false,
+        "wins": 0
+      }
+    ],
+    "counts": [
+      96,
+      96,
+      24,
+      6,
+      2,
+      1
+    ]
+  }
+]
