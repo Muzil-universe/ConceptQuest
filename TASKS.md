@@ -1,6 +1,6 @@
 # Build order
-- [ ] Search, game tree, constraint engines
-- [ ] Evidence, policies, rules, agents, routing
-- [ ] Session API and evaluation
-- [ ] Interactive client and study modes
-- [ ] Reproduce, document and package
+- [x] Search, game tree, constraint engines
+- [x] Evidence, policies, rules, agents, routing
+- [x] Session API and evaluation
+- [x] Interactive client and study modes
+- [x] Reproduce, document and package
