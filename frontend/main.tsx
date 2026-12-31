@@ -79,3 +79,158 @@ function App(){
  {path=='/settings'&&<div className="box"><h3>Local player</h3><input value={name} maxLength={30} onChange={e=>V(e.target.value)}/><button onClick={()=>{localStorage.cqName=name.trim()||'Guest';location.reload()}}>Switch profile</button><button onClick={async()=>{if(confirm('Erase this profile’s progress?'))P(await api('profile',{name:username,reset:true}))}}>Reset progress</button><p>Profiles are shared on this computer. Use a nickname. A display name is not a password.</p></div>}
  <footer>ConceptQuest · Local arcade <a href="/about">About the project ↗</a></footer></article></main></>
 }
+const adj=(i,j,n)=>Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))==1
+const can=(a,t)=>a.flatMap((v,i)=>!v&&a.some((x,j)=>x==t&&adj(i,j,5))?[i]:[])
+const score=(s,t)=>s.a.reduce((z,x,i)=>z+(x==t?s.w[i]:0),0)
+const roadXY=[[65,95],[210,52],[390,60],[540,160],[520,308],[322,221],[146,196],[240,340]]
+const cases=['Missing trophy','Lost prototype','Lab keys','Exhibition tablet','Missing research notes']
+const clues=['Badge scan','Camera match','Locker log','Witness report','Printer record','Transit log','Lab roster']
+const suspects=['Ari','Noor','Sam','Kim']
+function Game({k,record}){
+ const g=games[k]
+ const [s,S]=state<any>(null),[seed,D]=state(1),[level,L]=state(k==2?0:1),[methods,H]=state([]),[m,M]=state(''),[out,R]=state<any>(null),[idx,I]=state(0),[play,P]=state(false),[speed,V]=state(250),[hint,T]=state(''),[busy,B]=state(false),[brush,W]=state('Move'),[cell,C]=state(0),[past,U]=state([]),[redo,Y]=state([]),[notes,N]=state(false),[project,J]=state(false),[started,A]=state(Date.now()),[assisted,Z]=state(false),[now,F]=state(Date.now()),[last,E]=state<any>(null)
+ const time=Math.max(0,Math.floor((now-started)/1000))
+ function close(){R(null);P(false);I(0)}
+ async function load(seed,level){
+ B(true);close();D(seed);L(level);T('');U([]);Y([]);E(null);Z(false);W('Move')
+ try{const o=await api('new',{k,seed,level});S(o.s);C(Math.max(0,o.s.a?.indexOf(0)??0));H(o.methods);M(o.methods[0]);A(Date.now())}catch(e){T(String(e))}finally{B(false)}
+ }
+ effect(()=>{load(seed,level);let t=setInterval(()=>F(Date.now()),1000);return()=>clearInterval(t)},[])
+ effect(()=>{if(!play||!out)return;if(idx>=out.frames.length-1){P(false);return}let t=setTimeout(()=>I(idx+1),speed);return()=>clearTimeout(t)},[play,idx,out,speed])
+ effect(()=>{const f=e=>{if(!s||busy||out||s.end||['INPUT','SELECT'].includes(e.target.tagName))return
+ if(k==2&&/^[1-9]$/.test(e.key)&&+e.key<=s.n)digit(+e.key)
+ let d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key)
+ if(d>=0&&[0,4,6].includes(k)){e.preventDefault();click(s.p+[-s.n,1,s.n,-1][d])}}
+ window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)})
+ if(!s)return <p>{hint||'Preparing the board…'}</p>
+ const frame=out?.frames[idx],a=frame?.a||s.a,n=s.n,locked=busy||!!out||!!s.end
+ const pos=frame?.i??s.p
+ const candidates=(i)=>range(n).map(x=>x+1).filter(x=>!s.a.some((v,j)=>{let b=Math.sqrt(n);return j!=i&&v==x&&(i%n==j%n||Math.floor(i/n)==Math.floor(j/n)||Math.floor(i/n/b)==Math.floor(j/n/b)&&Math.floor(i%n/b)==Math.floor(j%n/b))}))
+ function update(patch,msg='',win=null){
+ let next={...s,...patch};T(msg)
+ if(win!==null){next.end=win?'Quest cleared':'Round over';record(k,'game-'+k+'-'+s.level+'-'+s.seed,win,assisted,time)}
+ S(next)
+ }
+ function digit(x){
+ if(s.given[cell])return T('Original clues are fixed.')
+ let a=s.a.slice(),marks={...s.marks}
+ if(notes&&x){const set=new Set(marks[cell]||[]);set.has(x)?set.delete(x):set.add(x);marks[cell]=Array.from(set)}
+ else{if(x&&!candidates(cell).includes(x))return T('Conflict in the row, column or box. Try '+candidates(cell).join(', '));a[cell]=x;marks[cell]=[]}
+ U([...past,s]);Y([]);update({a,marks},'',a.every(Boolean)?true:null)
+ }
+ async function watch(onlyHint=false){
+ B(true);Z(true)
+ try{let o=await api('solve',{k,s,m})
+ if(onlyHint){
+ const next=[o.path?.[1],o.move,o.frames[0].i,o.move==null?null:clues[o.move],['↑','→','↓','←'][o.move],o.frames[0].i==null?null:o.frames[0].i+1,o.move,o.path?.[1]][k]
+ T((next!=null?'Try '+(k==5?'rule ':'')+next+'. ':'')+(k==2||k==5?o.frames[0].why:o.frames.at(-1).why))
+ }else{R(o);I(0);P(true);T('')}
+ }catch(e){T(String(e))}finally{B(false)}
+ }
+ async function click(i){
+ if(locked)return
+ try{
+ if(k==0){
+ if(i<0||i>=a.length)return
+ if(brush!='Move'){
+ if(brush=='Start'||brush=='Goal'){
+ if(!a[i]||i==s.p||i==s.goal)return T('Choose a different open cell.')
+ return update(brush=='Start'?{p:i,path:[i],cost:0}:{goal:i,path:[s.p],cost:0})}
+ if(i==s.p||i==s.goal)return
+ let grid=a.slice();grid[i]=+brush;return update({a:grid,path:[s.p],cost:0})}
+ if(!adj(s.p,i,n)||!a[i])return T('Step onto a neighboring open tile.')
+ update({p:i,cost:s.cost+a[i],path:[...s.path,i]},'Entry cost +'+a[i],i==s.goal?true:null)
+ }
+ if(k==1){
+ if(!can(a,1).includes(i))return T('Capture an empty tile next to blue.')
+ let next={...s,a:a.slice(),turn:-1};next.a[i]=1;B(true)
+ let response='Red passes.'
+ while(can(next.a,-1).length){
+ let o=await api('solve',{k,s:next,m});E(o);next.a[o.move]=-1;response=o.frames.at(-1).why
+ if(can(next.a,1).length)break
+ }
+ const end=!can(next.a,1).length
+ update({...next,turn:1},end?(score(next,1)==score(next,-1)?'Draw':'Final score '+score(next,1)+' – '+score(next,-1)):response,end?score(next,1)>score(next,-1):null)
+ }
+ if(k==2)C(i)
+ if(k==3){
+ if(s.used.includes(i)||s.used.length>=s.budget)return
+ B(true);let used=[...s.used,i];let o=await api('solve',{k,s:{...s,used},m});update({p:o.p,used},o.frames.at(-2).why)
+ }
+ if(k==4){
+ if(!adj(s.p,i,5)||!a[i])return T('Choose a clear adjacent square.')
+ let d=[-5,1,5,-1].indexOf(i-s.p),r=Math.random()*100
+ if(r>=s.chance)d=(d+(Math.random()<.5?1:3))%4
+ let j=s.p+[-5,1,5,-1][d];if(!a[j]||!adj(s.p,j,5))j=s.p
+ let battery=s.battery-1,delta=j==4?100:a[j]==5?s.penalty:-1
+ update({p:j,battery,reward:s.reward+delta-(!battery&&j!=4?100:0)},(i==j?'On course':'Slipped')+' · reward '+delta,j==4?true:battery?null:false)
+ }
+ if(k==5){
+ let [req,y]=s.rules[i],missing=req.filter(x=>!s.facts.includes(x))
+ if(missing.length)return T('Missing '+missing.join(' and '))
+ if(!s.facts.includes(y))update({facts:[...s.facts,y]},'Derived '+y,y==s.goal?true:null)
+ }
+ if(k==6){
+ if(i!=s.p&&!adj(i,s.p,5))return T('Choose a neighbor.')
+ B(true);const o=await api('step',{s,k,j:i});update(o,o.result||'Position '+i,o.result?o.result=='Rescued':null)
+ }
+ if(k==7){
+ if(brush=='Stops'&&i!=s.p)return update({todo:s.todo.includes(i)?s.todo.filter(x=>x!=i):[...s.todo,i]})
+ const c=s.roads[s.p][i];if(!c)return T('No open road from your current stop.')
+ if(c>s.fuel)return T('Insufficient fuel. Restart or select a cheaper route.')
+ const todo=s.todo.filter(j=>j!=i),fuel=s.fuel-c
+ update({p:i,fuel,todo,path:[...s.path,i]},'Road cost '+c,!todo.length?true:!s.roads[i].some(x=>x&&x<=fuel)?false:null)
+ }
+ }catch(e){T(String(e))}finally{B(false)}
+ }
+ const stats=[()=>({energy:s.cost,moves:s.path.length-1,goal:s.goal}),()=>({blue:score(s,1),red:score(s,-1),depth:s.depth}),()=>({blanks:a.filter(x=>!x).length,seconds:time}),()=>({clues:s.budget-s.used.length,case:1+(s.seed-1)%5}),()=>({battery:s.battery,reward:s.reward,slip:100-s.chance+'%'}),()=>({goal:s.goal,facts:(frame?.facts||s.facts).length}),()=>({food:frame?.food??s.food,water:frame?.water??s.water,energy:frame?.energy??s.energy,weather:s.energy%3?'Clear':'Storm'}),()=>({fuel:s.fuel,remaining:s.todo.length})][k]()
+ function tile(i){
+ const x=a[i];let name='',body:any=x,style:any={}
+ if(k==0){name='terrain'+x;body=i==s.p?<UserRound/>:i==s.goal?<Flag/>:x==0?'':x==1?<small>{i}</small>:x
+ if(frame?.seen?.includes(i))name+=' seen'
+ if(frame?.front?.includes(i))name+=' front'
+ if((frame?.path||(!out&&s.path)||[]).includes(i))name+=' route'}
+ if(k==1){name=x==1?'blue':x==-1?'red':can(a,1).includes(i)?'legal':'';body=<>{x!=0&&<Shield/>}{s.w[i]}<small>{i}</small></>}
+ if(k==2){let b=Math.sqrt(n);name=s.given[i]?'given':'blank';if(!out&&cell==i)name+=' focus'
+ body=x||<small>{s.marks?.[i]?.join(' ')}</small>
+ if(i%n&&i%b==0)style.borderLeft='2px solid #9e94de'
+ if(i>=n&&Math.floor(i/n)%b==0)style.borderTop='2px solid #9e94de'}
+ if(k==4){name='terrain'+x;body=i==4?<Flag/>:i==pos?<Bot/>:!x?'':frame?.policy?<>{'↑→↓←'[frame.policy[i]]}<small>{frame.values?.[i]}</small></>:x==5?<span>{s.penalty}</span>:<small>{i}</small>
+ if(frame?.values&&x)style.background='hsl('+Math.max(0,Math.min(160,frame.values[i]+60))+' 50% 24%)'
+ if(frame?.path?.includes(i))name+=' route'}
+ if(k==6){const fog=i!=4&&i!=pos&&!adj(i,pos,5)
+ name=fog?'fog':'isle'+x;body=fog?'·':i==pos?<UserRound/>:[null,<TreePalm/>,<Apple/>,<Droplets/>,<Flag/>,<Mountain/>][x]}
+ return <button key={i} disabled={locked} aria-label={'Cell '+i+' value '+x} title={'Cell '+i} style={style} className={name+(frame?.i==i?' focus':'')} onClick={()=>click(i)}>{body}</button>
+ }
+ function roads(){
+ let path=frame?.path||s.path
+ return <><svg className="city" viewBox="0 0 600 390">{roadXY.map(([x,y],i)=>roadXY.map(([u,v],j)=>i<j&&s.roads[i][j]>0&&<g key={i+'-'+j}><line x1={x} y1={y} x2={u} y2={v} stroke={path.some((z,h)=>z==i&&path[h+1]==j||z==j&&path[h+1]==i)?'#41efcc':'#4e587a'} strokeWidth="6"/><text x={(x+u)/2} y={(y+v)/2}>{s.roads[i][j]}</text></g>))}{roadXY.map(([x,y],i)=><g role="button" tabIndex={0} onKeyDown={e=>e.key=='Enter'&&click(i)} aria-label={'Stop '+i} key={i} onClick={()=>click(i)}><circle cx={x} cy={y} r="23" fill={i==pos?'#694cf0':s.todo.includes(i)?'#eba532':'#33415e'}/><text x={x} y={y}>{i}</text></g>)}</svg>
+ <p>Purple vehicle · gold stops · green route</p>{!locked&&s.path.length==1&&<details><summary>Edit roads and stops</summary><button onClick={()=>W(brush=='Move'?'Stops':'Move')}>{brush=='Move'?'Toggle stops on map':'Finish editing'}</button><p>0 closes a road. Positive values set fuel cost.</p><div className="tools">{s.roads.map((row,i)=>row.map((v,j)=>i<j&&<label key={i+'-'+j}>{i}–{j}<input type="number" value={v} onChange={e=>{let w=structuredClone(s.roads);w[i][j]=w[j][i]=Math.min(99,Math.max(0,Math.round(+e.target.value)));update({roads:w})}}/></label>))}</div></details>}</>
+ }
+ return <div className={'game g'+k+(project?' projector':'')} style={{'--accent':colors[k]} as any}>
+ <div className="row"><a href="/ai">← AI games / {g[1]}</a><button onClick={()=>J(!project)}><Maximize/>{project?'Exit':'Projector'}</button></div>
+ <h1>{g[0]}</h1><p>{g[3]}</p>
+ <div className="tools"><label>Seed <input type="number" min="1" max="999999" value={seed} onChange={e=>D(+e.target.value)}/></label><select disabled={busy} value={level} onChange={e=>load(seed,+e.target.value)}>{(k==2?['4×4','9×9','9×9 hard']:['Easy','Medium','Hard']).map((x,i)=><option key={i} value={i}>{x}</option>)}</select><button disabled={busy} onClick={()=>load(seed,level)}><RotateCcw/>Restart</button><button disabled={busy} onClick={()=>load(random(),level)}>New challenge</button></div>
+ <div className="layout"><section className="box board"><Stats data={stats}/>
+ {k==0&&<div className="tools">Brush <select disabled={locked} value={brush} onChange={e=>W(e.target.value)}>{['Move','Start','Goal','Wall','Road 1','Sand 3','Water 5','Peak 8'].map((x,i)=><option key={i} value={i<3?x:[0,1,3,5,8][i-3]}>{x}</option>)}</select><button disabled={locked} onClick={()=>update({a:a.map(()=>1),path:[s.p],cost:0})}>Clear walls & costs</button></div>}
+ {k==4&&<div className="tools"><label>Intended {s.chance}%<input disabled={locked} type="range" value={s.chance} onChange={e=>update({chance:+e.target.value})}/></label><label>Hazard {s.penalty}<input disabled={locked} type="range" min="-80" max="-1" value={s.penalty} onChange={e=>update({penalty:+e.target.value})}/></label></div>}
+ {a&&<div className="grid" style={{gridTemplateColumns:'repeat('+n+',1fr)'}}>{range(n*n).map(tile)}</div>}
+ {k==0&&<p>Gray numbers are cell IDs · blue explored · violet frontier · mint route · yellow current</p>}
+ {k==2&&<><div className="tools">{range(n+1).map(x=><button key={x} disabled={locked} onClick={()=>digit(x)}>{x||'Erase'}</button>)}</div><div className="tools"><button onClick={()=>N(!notes)}>Notes {notes?'on':'off'}</button><button disabled={locked||!past.length} onClick={()=>{Y([s,...redo]);S(past.at(-1));U(past.slice(0,-1))}}>Undo</button><button disabled={locked||!redo.length} onClick={()=>{U([...past,s]);S(redo[0]);Y(redo.slice(1))}}>Redo</button></div><p>Cell {cell} · {s.given[cell]?'Fixed clue':'Allowed by row, column and box: '+(candidates(cell).join(', ')||'none')}</p></>}
+ {k==3&&<><h3>{cases[(s.seed-1)%5]}</h3><p>Which student checked out the item? Select evidence below. Click a name to accuse.</p>{suspects.map((x,i)=><div className="row" key={x}><button disabled={locked||!s.used.length} onClick={()=>update({},'Actual checkout · '+suspects[s.truth],i==s.truth)}>{x}</button><progress value={(frame?.p||s.p)[i]} max="1"/>{(100*(frame?.p||s.p)[i]).toFixed(1)}%</div>)}<div className="tools">{clues.map((x,i)=><button key={x} className={frame?.i==i?'primary':''} disabled={locked||s.used.includes(i)||s.used.length>=s.budget} onClick={()=>click(i)}>{i+1} · {x}</button>)}</div>{s.used.map(i=><p key={i}>{clues[i]} · {s.positive[i]?'match':'no match'} · likelihoods {s.likes[i].map(x=>x.toFixed(2)).join(' / ')}</p>)}</>}
+ {k==5&&<><h3>Known facts</h3><div className="tools">{(frame?.facts||s.facts).map(x=><code key={x}>{x}</code>)}</div><h3>Choose a rule</h3>{s.rules.map(([req,y],i)=><button className={'rule '+(frame?.i==i?'primary':'')} key={i} disabled={locked||s.facts.includes(y)} onClick={()=>click(i)}>{i+1}. {req.join(' + ')} <ArrowRight/>{y}</button>)}</>}
+ {k==6&&<><button disabled={locked} onClick={()=>click(s.p)}>Build shelter / wait</button><p>PEAS · survive to the flag / island / move or shelter / adjacent cells and supplies</p></>}
+ {k==7&&roads()}
+ {s.end&&<h2>{s.end}</h2>}
+ <p role="status">{hint}</p>
+ </section>
+ <div><div className="box guide"><h3><BrainCircuit/> QuestGuide</h3><p>{g[4]}</p><code>{g[5]}</code><div className="tools"><select aria-label="Strategy" value={m} disabled={busy||!!out} onChange={e=>M(e.target.value)}>{methods.map(x=><option key={x}>{x}</option>)}</select>{!out&&<><button className="primary" disabled={locked} onClick={()=>watch()}><Play/>Watch AI</button><button disabled={locked} onClick={()=>watch(true)}><Lightbulb/>Hint</button></>}{last&&<button onClick={()=>{R(last);I(0);P(true)}}>Inspect red</button>}</div>
+ {busy&&<p>Computing…</p>}
+ {out&&frame&&<><div className="tools"><button aria-label="Previous" onClick={()=>{P(false);I(Math.max(0,idx-1))}}><ChevronLeft/></button><button aria-label="Play pause" onClick={()=>{if(idx==out.frames.length-1)I(0);P(!play)}}>{play?<Pause/>:<Play/>}</button><button aria-label="Next" onClick={()=>{P(false);I(Math.min(out.frames.length-1,idx+1))}}><ChevronRight/></button><select value={speed} onChange={e=>V(+e.target.value)}>{[1000,500,250,60].map(x=><option key={x} value={x}>{1000/x|0} fps</option>)}</select></div>
+ <input aria-label="Timeline" type="range" min="0" max={out.frames.length-1} value={idx} onChange={e=>{P(false);I(+e.target.value)}}/>
+ <small>Step {idx+1} / {out.frames.length}</small><p>{frame.why}</p><code>{frame.code||g[7]}</code><Stats data={out.stats}/>
+ {k==1&&<details><summary>Decision branches · top two plies</summary>{out.frames.map((f,i)=>f.code&&<button key={i} style={{marginLeft:f.depth?22:0}} onClick={()=>{P(false);I(i)}}>{f.code} {f.i} → {f.score}</button>)}</details>}
+ <button onClick={close}>Return to play</button></>}
+ </div><Lesson i={k}/><Arena key={JSON.stringify(s)} fixed={k} initial={s}/></div></div></div>
+}
+createRoot(document.getElementById('root')!).render(<App/>)
