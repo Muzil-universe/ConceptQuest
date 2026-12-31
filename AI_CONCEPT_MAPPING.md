@@ -19,3 +19,5 @@ All modules above live under backend. See backend/core.py for the seeded compari
 - A candidate node whose parent can guarantee 8 cannot improve that bound if MIN can force 3. Inspect red after a move. Only two plies appear in the branch inspector. The counters cover the full search.
 - The Bayes test uses uniform priors and likelihoods 0.2, 0.3, 0.4 and 0.1. Their weighted sum is 0.25 and the third posterior is 0.4.
 - The island agent maximizes rescue success with diminishing supplies. Its sensors expose neighbors, own resources and the beacon. Actions move or wait. Agent policies choose moves only. Weather costs energy every third charge level.
+
+The four additional games integrate multiple concepts per world. See [adventure guide](docs/ADVENTURES.md) for module names, decision rules, outcomes and comparisons. The executable checks live in frontend/adventure/campaign.test.js and tests/adventures.py.

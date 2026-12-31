@@ -2,7 +2,7 @@
 
 ## Local architecture
 
-React keeps a manual board separate from the trace. A plain SVG graph gives each road an editable weight. CSS Grid handles small discrete boards without a physics engine. This reduces dependencies but limits animated movement. A prebuilt Vite bundle removes Node from classroom setup. FastAPI lets students use the same Python algorithms in benchmark scripts and in the browser. SQLite supports a single laptop with no database service. It does not authenticate profiles.
+React keeps a manual board separate from the trace. A plain SVG graph gives each road an editable weight. CSS Grid handles small discrete boards without a physics engine. This reduces dependencies but limits animated movement. A prebuilt Vite bundle removes Node from classroom setup. Version 2.0 also uses React state, SVG and local mission logic for responsive controls. FastAPI lets students use the same Python algorithms in benchmark scripts and in the browser. SQLite supports a single laptop with no database service. It does not authenticate profiles.
 
 ## Two investigations
 

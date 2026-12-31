@@ -32,3 +32,7 @@ sequenceDiagram
 ```
 
 Standalone Arena requests consecutive seeds, one request per trial. Embedded comparisons start from current manual state. The local profile path inserts a unique nickname and result key. The browser derives XP and mastery from returned events. No learning event comes from simply watching.
+
+## Adventure path
+
+Browser action → travel, investigate or fight → updated mission state → React scene and optional AI overlays. Browser checkpoints are local. A terminal win calls the common profile endpoint. The frozen end screen offers replay or another mission. See docs/ADVENTURES.md for details.

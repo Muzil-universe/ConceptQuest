@@ -1,4 +1,4 @@
-# ConceptQuest · AI arcade
+# ConceptQuest 2.0 · Adventures and AI Learning Lab
 
 Students can memorize a search formula without seeing how it changes a decision. In this local teaching lab, play a board, make a prediction, inspect the solver trace and compare competing strategies on identical inputs.
 
@@ -12,7 +12,13 @@ Extract the whole ZIP first. Use Python 3.12 with pip and internet for the first
 - macOS or Linux — run `sh setup.sh` and `sh start.sh` in this folder.
 - Manual fallback — run `python -m pip install -r requirements.txt` in an activated environment, then `python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`. Use another port if occupied.
 
-## Try this first
+## Play version 2.0
+
+Select an adventure on Home. Choose a mission, then Start mission. Press V to inspect AI decisions. Escape pauses an adventure. Open AI Learning Lab in the sidebar for the original eight challenges. Every finished manual round shows its outcome and stops its timer. See [game guide and measurements](docs/ADVENTURES.md).
+
+If updating a local checkout, preserve your existing .git directory and local contributions. Read UPDATE.md before importing files.
+
+## Try the AI Learning Lab
 
 1. Open Maze Escape with seed 1 and medium difficulty. Move along the upper edge with the arrow keys. Restart to reset your position.
 2. Choose Watch AI. Pause the timeline on any node. Explain why f equals g plus h. Return to play and compare strategies. BFS takes 16 moves for 48 energy. A* spends 16.

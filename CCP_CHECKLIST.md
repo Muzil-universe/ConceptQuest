@@ -22,7 +22,7 @@
 If using the separate Git archive, extract it and run the following in its folder. Git must be installed. Replace the uppercase placeholder with your team’s empty GitHub repository URL. Review files and add genuine contributions before publishing. Do not force push to an existing repository.
 
 ```bash
-git clone ConceptQuest.bundle ConceptQuest
+git clone ConceptQuest-2.0.bundle ConceptQuest
 cd ConceptQuest
 git log --oneline
 git remote rename origin local-backup

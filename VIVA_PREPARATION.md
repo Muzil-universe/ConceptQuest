@@ -94,3 +94,11 @@ Run the example before explaining it. Everyone should be able to trace a request
 | Change revisit penalty | backend/world.py island.utility | Compare with reflex |
 | Change a clue model | backend/core.py fresh likelihoods | Check posteriors sum to one |
 | Add a quiz item | frontend/data.ts qs | Rebuild and play mixed exam |
+
+## Version 2.0 live questions
+
+61. **Why do the drones not always know my location?** Detection uses a graph-distance limit. Cover breaks detection. Each drone remembers the last observed cell.
+62. **Why can a short island route be poor?** Unprotected storm steps consume two units. A detour to a spring may prevent exhaustion.
+63. **Why does the camera leave 96 possible worlds?** No likelihood is zero. It changes probability without excluding any world.
+64. **Why is pruning more visible at level three?** Every top-level action is independently scored. Only deeper trees expose useful internal bounds.
+65. **How does the clock stop?** A terminal state disables further moves and the effect disposes of the interval. Labs retain a specific duration instead of recomputing it from wall time.
