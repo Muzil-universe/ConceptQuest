@@ -1,0 +1,811 @@
+.cover {
+  background-image: url(/worlds.png);
+  background-size: 203% 204%;
+  aspect-ratio: 1.6;
+  position: relative;
+}
+.ac0 {
+  --accent: #5ce4f2;
+}
+.ac1 {
+  --accent: #56e9ba;
+}
+.ac2 {
+  --accent: #ffd077;
+}
+.ac3 {
+  --accent: #bb99ff;
+}
+.billboard,
+.introScene {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #443966;
+  border-radius: 22px;
+  background: #141329;
+}
+.billboard .cover,
+.introScene .cover {
+  position: absolute;
+  z-index: -2;
+  right: 0;
+  width: 74%;
+  top: 50%;
+  transform: translateY(-50%);
+  mask-image: linear-gradient(90deg, transparent, #000 63%);
+}
+.lead,
+.introScene > div:last-child {
+  padding: 5% 4%;
+  width: 58%;
+}
+.lead h1,
+.introScene h1 {
+  font-size: clamp(38px, 4.5vw, 74px);
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+}
+.lead p,
+.introScene p {
+  font-size: 16px;
+  color: #d3dcf2;
+  max-width: 370px;
+}
+.lead .btn {
+  padding: 13px 20px;
+}
+.pips {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  display: flex;
+  gap: 6px;
+}
+.pips button {
+  padding: 0;
+  width: 22px;
+  height: 8px;
+  background: #b5bdff85;
+  border: none;
+}
+.pips .sel {
+  background: #fff;
+  width: 40px;
+}
+.adventure .cover {
+  transition: transform 0.4s;
+}
+.adventure:hover .cover {
+  transform: scale(1.07);
+}
+.chrono {
+  font: 600 15px monospace;
+  letter-spacing: 0.5px;
+  color: #b0ffe9;
+  background: #132c35;
+  border: 1px solid #295059;
+  padding: 8px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #05071cc4;
+  backdrop-filter: blur(7px);
+  padding: 18px;
+  overflow: auto;
+}
+.veil section {
+  background:
+    radial-gradient(ellipse at 50% 0%, #302957, transparent 72%), #11152a;
+  border: 1px solid #47496d;
+  border-radius: 24px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  padding: 36px 25px;
+  animation: enter 0.32s ease-out;
+}
+.veil .tools {
+  justify-content: center;
+}
+.veil h2 {
+  font-size: 44px;
+  letter-spacing: -0.05em;
+  margin: 8px 0;
+}
+.result small {
+  font-size: 13px;
+}
+.won {
+  --accent: #63f4c8;
+}
+.lost {
+  --accent: #ff8395;
+}
+.draw {
+  --accent: #ffd47e;
+}
+.seal {
+  margin: auto auto 25px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid;
+  box-shadow: 0 0 42px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.seal svg {
+  height: 42px;
+  width: 42px;
+}
+.result b {
+  color: var(--accent);
+}
+.result section {
+  border-color: var(--accent);
+}
+.introScene {
+  margin: 18px 0;
+}
+.missions,
+.stage,
+.suspects,
+.orders,
+.rooms {
+  display: grid;
+  gap: 12px;
+}
+.missions,
+.rooms {
+  grid-template-columns: repeat(3, 1fr);
+}
+.missions button {
+  padding: 22px 10px;
+  font-size: 16px;
+}
+.missions span {
+  font: 700 21px "Space Grotesk";
+  color: var(--accent);
+}
+.ad .chosen {
+  background: #343058;
+  border-color: var(--accent);
+  color: white;
+}
+.stage {
+  grid-template-columns: minmax(0, 2.25fr) minmax(260px, 1fr);
+  gap: 20px;
+}
+.gamebar {
+  margin-bottom: 10px;
+}
+.gamebar h2 {
+  margin: 4px 0;
+}
+.pane {
+  padding: 20px;
+  background: linear-gradient(130deg, #191f36, #101525);
+  border: 1px solid #2b304b;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.meter,
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+.meter strong {
+  font: 600 13px Inter;
+  letter-spacing: 0;
+  color: #f4f6ff;
+  text-align: center;
+  flex: 1;
+  border: 1px solid #323a55;
+  border-radius: 10px;
+  background: #191e32;
+  padding: 12px 3px;
+}
+.terrain {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  position: relative;
+  aspect-ratio: 15/9;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 14px;
+  background: #0b1e32;
+}
+.square,
+.square:disabled {
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+  padding: 0;
+  position: relative;
+  background: linear-gradient(150deg, #1a3450, #11263d);
+  box-shadow: inset 0 0 0 1px #12243b;
+}
+.square.near:not(:disabled) {
+  outline: 1px solid #c4faff6b;
+  outline-offset: -2px;
+  cursor: pointer;
+}
+.lab .square:disabled:not(.tK, .tH, .tB, .tE, [class*="t."]) {
+  background: linear-gradient(130deg, #536788, #233954 80%);
+  box-shadow:
+    inset 0 -7px #13233a,
+    inset 0 2px #8093ab,
+    inset 1px 0 #203a55,
+    inset -2px 0 #1b3850;
+}
+.lab
+  .square:nth-child(4n):disabled:not(.tK, .tH, .tB, .tE, [class*="t."]):after {
+  content: "";
+  width: 62%;
+  height: 6%;
+  background: #70e6ff;
+  box-shadow: 0 0 9px cyan;
+}
+.square.tH {
+  background: repeating-linear-gradient(45deg, #2c326b 0 6px, #585997 6px 12px);
+}
+.square.tE {
+  background: #0b987d;
+  box-shadow: inset 0 0 0 2px #86ffce;
+}
+.square.tB {
+  color: cyan;
+}
+.square svg:not(.sprite) {
+  width: 60%;
+  height: 60%;
+}
+.square.tK .sprite {
+  animation: float 1.6s infinite;
+}
+.terrain .sprite {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.actor {
+  position: absolute;
+  pointer-events: none;
+  width: 6.66667%;
+  height: 11.1111%;
+  transition:
+    left 0.15s linear,
+    top 0.15s linear;
+  z-index: 2;
+  filter: drop-shadow(0 0 4px #b4f5ff);
+}
+.enemy {
+  transition-duration: 0.56s;
+  filter: drop-shadow(0 0 6px #ff5468);
+}
+.actor small {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: #62204e;
+  padding: 2px;
+  font-size: 9px;
+}
+.alert {
+  background: #ff355535;
+  border-radius: 50%;
+}
+.protected {
+  border-radius: 50%;
+  box-shadow: inset 0 0 14px #68f7ff;
+  outline: 2px solid #65ffff;
+}
+.hiding {
+  opacity: 0.5;
+}
+.bob,
+.hoverbot {
+  animation: float 1.5s infinite ease-in-out;
+}
+.hoverbot {
+  animation-duration: 0.85s;
+}
+.square.guidepath:after,
+.square.trail:after {
+  content: "";
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 1;
+  background: #ffe178;
+  box-shadow: 0 0 10px gold;
+  border-radius: 50%;
+}
+.square.trail:after {
+  background: #ff5978;
+  box-shadow: 0 0 8px red;
+}
+.brief {
+  padding: 13px 14px;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #181d32;
+  border-left: 3px solid var(--accent);
+  line-height: 1.45;
+  animation: enter 0.26s ease-out;
+}
+.controls {
+  justify-content: center;
+  gap: 25px;
+}
+.controls p {
+  margin: 6px 0;
+  font-size: 12px;
+}
+.arrows {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+}
+.arrows button:first-child {
+  grid-column: 2;
+}
+.arrows button:nth-child(2) {
+  grid-column: 1;
+}
+.arrows button {
+  touch-action: manipulation;
+}
+.terrain.sea {
+  background: repeating-radial-gradient(
+    ellipse at center,
+    #099bb7,
+    #077798 12%,
+    #0698b2 19%
+  );
+  background-size: 120% 120%;
+  animation: tide 7s infinite alternate;
+}
+.sea .square {
+  box-shadow: none;
+  background: transparent;
+}
+.sea .square.land {
+  background:
+    radial-gradient(#fff0b7 3%, transparent 5%) 0 0/14px 12px,
+    linear-gradient(120deg, #f5d486, #f6cf83);
+  border-radius: 12%;
+}
+.sea .land:nth-child(3n) {
+  background-color: #edce92;
+}
+.sea .square.tW {
+  background: #4eadae;
+  border: 3px solid #fff1b5;
+  border-radius: 50%;
+}
+.sea .square.tR:after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  width: 51%;
+  height: 23%;
+  background: #93a0ac;
+  clip-path: polygon(48% 0, 100% 100%, 0 70%);
+}
+.fruit,
+.coil {
+  display: inline-block;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 27%, #ffe0a4, #ff4933 39%, #af281c);
+  position: relative;
+}
+.fruit:after {
+  content: "";
+  position: absolute;
+  width: 65%;
+  height: 43%;
+  right: -16%;
+  top: -22%;
+  background: #24804b;
+  border-radius: 80% 0;
+}
+.coil {
+  background: repeating-radial-gradient(circle, #7d3f1b 0 2px, #ffe8b7 3px 5px);
+  width: 61%;
+  box-shadow: 0 0 0 2px #825135;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  margin-top: 18px;
+}
+.legend span {
+  width: 18px;
+}
+.rainfall:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    108deg,
+    #202e7333 0 10px,
+    #e2f7ff70 11px,
+    #35467433 12px 24px
+  );
+  animation: rain 0.6s infinite linear;
+  pointer-events: none;
+}
+.rooms {
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.rooms button {
+  padding: 9px 2px;
+}
+.scene {
+  aspect-ratio: 1.6;
+  background-image: url(/rooms.png);
+  background-size: 303% auto;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  animation: enter 0.3s;
+}
+.roomname,
+.clue {
+  position: absolute;
+  padding: 12px 16px;
+  line-height: 1.5;
+  background: #100f1bef;
+}
+.roomname {
+  top: 14px;
+  left: 14px;
+  border-radius: 9px;
+  color: #ffdc93;
+}
+.clue {
+  bottom: 0;
+  width: 100%;
+  font-size: 13px;
+}
+.inspect {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  background: #815317df;
+  border: 2px solid #ffdb7f;
+  animation: ping 1.6s infinite;
+}
+.suspects,
+.orders {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.submit,
+.ac2 select {
+  width: 100%;
+  margin-top: 10px;
+}
+.ac2 details {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.field {
+  background: linear-gradient(#102438, #233550);
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0 12px 10px;
+}
+.skyline {
+  position: relative;
+  height: 100px;
+  background: #292449;
+  isolation: isolate;
+  margin: 0 -12px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 12px;
+  font-weight: 600;
+  font-size: 12px;
+  overflow: hidden;
+}
+.skyline .cover {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.6;
+  mask-image: linear-gradient(transparent 28%, black 48%, transparent 65%);
+}
+.skyline svg {
+  height: 42px;
+  width: 42px;
+  filter: drop-shadow(0 3px 4px #13203b);
+}
+.skyline > div:last-child,
+.track > svg:last-of-type {
+  color: #ff9e9a;
+}
+.skyline > div:nth-child(2),
+.track > svg:first-child {
+  color: #8fdfff;
+}
+.lane {
+  width: 100%;
+  display: block;
+  margin: 7px 0;
+  background: linear-gradient(90deg, #1f4371, #182339 50%, #642844);
+  padding: 8px 6% 12px;
+}
+.lane small {
+  color: #f7e8c6;
+}
+.lane.selected {
+  border-color: #ffcf70;
+  box-shadow: 0 0 0 1px #ffcf70;
+}
+.track {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px auto 0;
+  height: 32px;
+  background: linear-gradient(#c4d2ff50, #c4d2ff50) center/100% 2px no-repeat;
+}
+.track b {
+  width: 10px;
+  height: 10px;
+  background: #91a2ca;
+  border-radius: 50%;
+}
+.track svg {
+  width: 26px;
+  height: 26px;
+}
+.banner {
+  position: absolute;
+  transition: left 0.5s;
+  transform: translateX(-50%);
+  background: #1a1531;
+  border: 2px solid #ffca63;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.orders {
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 10px;
+}
+.orders button {
+  flex-direction: column;
+  padding: 10px 2px;
+}
+.orders span,
+.gold {
+  color: #ffd588;
+  font-size: 12px;
+}
+.eval {
+  font-size: 12px;
+  border-bottom: 1px solid #ffffff15;
+  padding: 7px 0;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes ping {
+  50% {
+    box-shadow:
+      0 0 0 13px #ffcb6266,
+      0 0 42px #ffc640;
+  }
+}
+@keyframes tide {
+  to {
+    background-position: 90% 80%;
+  }
+}
+@keyframes rain {
+  to {
+    background-position: -25px 0;
+  }
+}
+@media (max-width: 1080px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage > div + div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ad .pane {
+    padding: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .stage > div + div {
+    display: block;
+  }
+  .introScene > div:last-child,
+  .lead {
+    width: 100%;
+    padding: 43% 18px 22px;
+  }
+  .introScene .cover,
+  .billboard .cover {
+    width: 100%;
+    top: 0;
+    transform: none;
+    mask-image: linear-gradient(black 38%, transparent 98%);
+  }
+  .missions {
+    grid-template-columns: 1fr;
+  }
+  .missions button {
+    padding: 10px;
+  }
+  .pips {
+    display: none;
+  }
+  .ad .meter strong {
+    font-size: 11px;
+    min-width: 60px;
+  }
+  .stage {
+    gap: 10px;
+  }
+  .controls {
+    gap: 9px;
+  }
+  .controls p {
+    font-size: 10px;
+  }
+  .gamebar .tools {
+    margin: 3px 0;
+  }
+  .gamebar h2 {
+    font-size: 20px;
+  }
+  .gamebar button {
+    padding: 8px;
+  }
+  .clue {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .scene {
+    aspect-ratio: 1.16;
+  }
+  .inspect {
+    margin-top: -16px;
+  }
+  .orders button {
+    font-size: 11px;
+  }
+  .rooms button {
+    font-size: 11px;
+  }
+  .ad .brief {
+    font-size: 13px;
+  }
+  .introScene h1,
+  .lead h1 {
+    font-size: 33px;
+  }
+  .lead .btn {
+    font-size: 12px;
+    padding: 11px;
+  }
+  .skyline span {
+    display: none;
+  }
+  .terrain .square {
+    border-radius: 1px;
+  }
+  .terrain .square.near {
+    outline-color: white;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad *,
+  .veil * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.track .army {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  top: 2px;
+  transition: left 0.46s;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.army .knight {
+  width: 21px;
+  height: 26px;
+  filter: drop-shadow(0 2px 2px #0009);
+}
+.track .army.atk {
+  animation: lunge 0.5s ease-in-out;
+}
+@keyframes lunge {
+  50% {
+    transform: translateX(3px) rotate(10deg);
+  }
+}
+.army.foe.atk {
+  animation: counter 0.55s 0.35s ease-in-out;
+}
+@keyframes counter {
+  50% {
+    transform: translateX(-32px) rotate(-10deg);
+  }
+}
+.lane .track .army.foe svg {
+  transform: scaleX(-1);
+}
+.track .army.foe {
+  color: #ff7583;
+}
+.army.ally {
+  color: #56c6ff;
+}
+@media (max-width: 660px) {
+  .track .army svg + svg {
+    display: none;
+  }
+  .ad .meter {
+    gap: 4px;
+  }
+  .lane {
+    padding-inline: 3%;
+  }
+  .ad .gamebar button {
+    font-size: 12px;
+  }
+  .ad .gamebar time {
+    font-size: 12px;
+  }
+}

@@ -49,6 +49,8 @@ def check(p):
                 page.locator(".rule").filter(has_text="Power + Badge").first.click()
             if k == 7:
                 page.locator('[aria-label="Stop 1"]').click()
+            if page.locator(".result").count():
+                click("Review board")
             click("Restart")
             page.wait_for_selector(".board")
             print(width, slug, "ok", flush=True)

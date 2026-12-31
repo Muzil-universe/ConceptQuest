@@ -1,3 +1,5 @@
+import { Result, clock } from "./adventure/result";
+import { Adventure, Showcase, adventures } from "./adventure/play";
 import { masteryFor, suggest } from "./learning.js";
 import React, { useEffect as effect, useState as state } from "react";
 import { createRoot } from "react-dom/client";
@@ -312,7 +314,8 @@ const nav: any[][] = [
   ["/", "Home", House],
   ["/dashboard", "Dashboard", LayoutDashboard],
   ["/categories", "Subjects", Layers],
-  ["/ai", "AI games", Gamepad2],
+  ["/ai", "AI Learning Lab", Gamepad2],
+  ["/adventures", "Adventures", Compass],
   ["/arena", "Battle arena", Swords],
   ["/learn", "Learning center", BookOpen],
   ["/progress", "My progress", ChartNoAxesCombined],
@@ -492,6 +495,7 @@ function App() {
           new Date(Date.now() - i * 86400000).toISOString().slice(0, 10),
       ).length,
   );
+  const adventure = adventures.findIndex((x) => x.url == path);
   const title = nav.find((x) => x[0] == path)?.[1];
   const done = (i) =>
     events.some((e) => e.k == i && e.win && e.key.startsWith("game"));
@@ -518,9 +522,9 @@ function App() {
         </a>
         {nav.map(([url, text, Icon]: any, i) => (
           <React.Fragment key={url}>
-            {[0, 5, 9].includes(i) && (
+            {[0, 6, 10].includes(i) && (
               <small>
-                {i == 0 ? "Discover" : i == 5 ? "Learning" : "Tools"}
+                {i == 0 ? "Discover" : i == 6 ? "Learning" : "Tools"}
               </small>
             )}
             <a
@@ -570,18 +574,21 @@ function App() {
           </a>
         </header>
         <article>
-          {path == "/" && <Hero />}
-          {k0 >= 0 ? (
+          {["/", "/adventures"].includes(path) && <Showcase events={events} />}
+          {adventure >= 0 ? (
+            <Adventure k={adventure} record={record} />
+          ) : k0 >= 0 ? (
             <Game k={k0} record={record} />
           ) : !title ? (
             <h2>
               Page missing · <a href="/">Return home</a>
             </h2>
           ) : (
-            path != "/" && (
+            path != "/" &&
+            path != "/adventures" && (
               <>
                 <small>ConceptQuest / {title}</small>
-                <h1>{path == "/ai" ? "Artificial Intelligence" : title}</h1>
+                <h1>{path == "/ai" ? "AI Learning Lab" : title}</h1>
               </>
             )
           )}
@@ -590,7 +597,7 @@ function App() {
               <div className="row">
                 <h2>
                   {path == "/"
-                    ? "Explore AI games"
+                    ? "AI Learning Lab"
                     : path == "/teacher"
                       ? "Choose a live demonstration"
                       : "Game library"}{" "}
@@ -623,12 +630,12 @@ function App() {
             subjects.map((s, i) => (
               <details className="box" key={s} open={!i}>
                 <summary>
-                  {s} · {i ? "Coming soon" : "8 games"}
+                  {s} · {i ? "Coming soon" : "4 adventures + 8 labs"}
                 </summary>
                 {i ? (
                   <p>{plans[i]}</p>
                 ) : (
-                  <a href="/ai" className="btn primary">
+                  <a href="/" className="btn primary">
                     Open arcade
                   </a>
                 )}
@@ -826,13 +833,15 @@ function Game({ k, record }) {
     [assisted, Z] = state(false),
     [now, F] = state(Date.now()),
     [last, E] = state<any>(null);
-  const time = Math.max(0, Math.floor((now - started) / 1000));
+  const [review, setReview] = state(false);
+  const time = s?.duration ?? Math.max(0, Math.floor((now - started) / 1000));
   function close() {
     R(null);
     P(false);
     I(0);
   }
   async function load(seed, level) {
+    setReview(false);
     raceSet(null);
     B(true);
     close();
@@ -859,9 +868,12 @@ function Game({ k, record }) {
   }
   effect(() => {
     load(seed, level);
+  }, []);
+  effect(() => {
+    if (!s || s.end) return;
     let t = setInterval(() => F(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [started, s?.end]);
   effect(() => {
     if (!play || !out) return;
     if (idx >= out.frames.length - 1) {
@@ -919,14 +931,16 @@ function Game({ k, record }) {
   function update(patch, msg = "", win = null) {
     let next = { ...s, ...patch };
     T(msg);
-    if (win !== null) {
-      next.end = win ? "Quest cleared" : "Round over";
+    if (win !== null && !s.end) {
+      next.duration = Math.max(0, Math.floor((Date.now() - started) / 1000));
+      next.outcome = msg === "Draw" ? "draw" : win ? "won" : "lost";
+      next.end = win ? "Victory!" : msg === "Draw" ? "Draw" : "Game over";
       record(
         k,
         "game-" + k + "-" + s.level + "-" + s.seed,
         win,
         assisted,
-        time,
+        next.duration,
       );
     }
     S(next);
@@ -1351,7 +1365,10 @@ function Game({ k, record }) {
       style={{ "--accent": colors[k] } as any}
     >
       <div className="row">
-        <a href="/ai">← AI games / {g[1]}</a>
+        <a href="/ai">← AI Learning Lab / {g[1]}</a>
+        <time className="chrono">
+          {s.end ? "Final time" : "Elapsed"} {clock(time)}
+        </time>
         <button onClick={() => J(!project)}>
           <Maximize />
           {project ? "Exit" : "Projector"}
@@ -1608,7 +1625,24 @@ function Game({ k, record }) {
             </>
           )}
           {k == 7 && roads()}
-          {s.end && <h2>{s.end}</h2>}
+          {s.end && (
+            <>
+              <h2>
+                {s.end} · {clock(time)}
+              </h2>
+              {!review && (
+                <Result
+                  status={s.outcome}
+                  seconds={time}
+                  log={hint || g[0]}
+                  back="/ai"
+                  review={() => setReview(true)}
+                  retry={() => load(s.seed, s.level)}
+                  next={() => load(random(), s.level)}
+                />
+              )}
+            </>
+          )}
           <p role="status">{hint}</p>
         </section>
         <div>
