@@ -28,6 +28,17 @@ def fresh(k, seed=1, level=1):
             a[i] = a[i * n] = a[n * n - i - 1] = 1
         for i in range(1, n):
             a[n * i - 1] = 5
+        # Seed one is the classroom cost counterexample. Other boards
+        # reserve a random walk that reaches the goal through mixed terrain.
+        if seed != 1:
+            a = r.choices([0, 1, 3, 5, 8], [24, 51, 11, 9, 5], k=n * n)
+            route = [1] * (n - 1) + [n] * (n - 1)
+            r.shuffle(route)
+            i = 0
+            a[i] = 1
+            for stride in route:
+                i += stride
+                a[i] = a[i] or 1
         s.update(a=a, n=n, goal=n * n - 1, path=[0], cost=0)
     if k == 1:
         s.update(
@@ -80,7 +91,7 @@ def fresh(k, seed=1, level=1):
             (["Power", "Key"], "Override"),
             (["Relay", "!Alarm"], "Lens"),
         ]
-        for i in range(2, 3 + seed % 8):
+        for i in range(2, 3 + min(7, seed % 6 + level)):
             rules.append(
                 (
                     [names[(i - 1) % 8] if i < 9 else "Core", "Badge"],
@@ -148,6 +159,18 @@ def solve(k, s, m):
         or any(len(row) != 8 or min(row) < 0 for row in s["roads"])
     ):
         raise ValueError("Invalid road network")
+    if k == 4 and (not 0 <= s["p"] < 25 or not s["a"][s["p"]] or not s["a"][4]):
+        raise ValueError("Invalid start or goal")
+    if k == 5 and any(
+        "!" + term in s["facts"] + [rule[1] for rule in s["rules"]]
+        for term in s["facts"] + [rule[1] for rule in s["rules"]]
+    ):
+        raise ValueError("Conflicting rule vocabulary")
+    if k == 7 and (
+        any(x < 0 or x > 7 for x in s["todo"] + [s["p"]])
+        or len(set(s["todo"])) != len(s["todo"])
+    ):
+        raise ValueError("Invalid stops")
     t = perf_counter()
     out = engines[k](s, m)
     out["stats"]["ms"] = round((perf_counter() - t) * 1000, 4)

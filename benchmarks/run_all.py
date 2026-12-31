@@ -19,8 +19,8 @@ report = [
     platform.platform(),
     sys.version,
     "",
-    "Ten medium boards per game, seeds 1 through 10. Arithmetic means except for the final two timing columns. Time in milliseconds includes Python trace construction, excluding network and animation. Each territory match alternates the candidate side by seed against greedy, counting only candidate nodes but timing the entire match. Investigation time covers the final posterior only. Binary outcomes are fractions. Investigations use three or four?".replace(
-        "Investigations use three or four?", "Four clues per investigation."
+    "Ten medium boards per game, seeds 1 through 10. Arithmetic means except for the final two timing columns. Time in milliseconds includes Python trace construction, excluding network and animation. Each territory match alternates the candidate side by seed against greedy, counting only candidate nodes but timing the entire match. Investigation time covers the final posterior only. Binary outcomes are fractions. Four clues per investigation.".replace(
+        "Four clues per investigation.", "Four clues per investigation."
     ),
 ]
 for k, name in enumerate(names):
@@ -59,6 +59,6 @@ report += [
     "",
     "## Interpretation",
     "",
-    "Read cost alongside expanded cells. Equal move counts can conceal expensive terrain. At equal depth pruning should preserve game scores. MRV can reduce assignments but adds domain checks. Information gain targets uncertainty, which does not guarantee a correct accusation. Rescue compares realized rewards under slippage. Island heuristics use local sensing. An exact order is practical only for small delivery sets. No student learning improvement is inferred from these simulations. The generator guarantees a cheap maze perimeter, so results do not represent arbitrary maps.",
+    "Read cost alongside expanded cells. Equal move counts can conceal expensive terrain. At equal depth pruning should preserve game scores. MRV can reduce assignments but adds domain checks. Information gain targets uncertainty, which does not guarantee a correct accusation. Rescue compares realized rewards under slippage. Island heuristics use local sensing. An exact order is practical only for small delivery sets. No student learning improvement is inferred from these simulations. Seed one guarantees a cheap maze perimeter, so results do not represent arbitrary maps.",
 ]
 (root.parent / "EVALUATION.md").write_text("\n".join(report), encoding="utf8")
